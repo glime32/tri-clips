@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Tri des clips</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; color: #e8e8e8; font: 15px/1.4 Inter, "Noto Sans", sans-serif; overflow: hidden; }
+main { display: grid; height: 100vh; }
+video { width: 100%; height: 100%; object-fit: contain; background: #000; min-height: 0; }
+.ecran { position: relative; min-height: 0; min-width: 0; }
+header { display: flex; gap: 16px; align-items: baseline; padding: 12px 20px; white-space: nowrap; }
+header b { font-size: 18px; }
+header span { color: #8c8c8c; }
+#nom { overflow: hidden; text-overflow: ellipsis; }
+#reste { margin-left: auto; }
+.barre { position: relative; height: 6px; margin: 0 20px; background: #222; }
+.barre i { position: absolute; top: 0; bottom: 0; background: #555; }
+.barre i.ici { background: #fff; }
+.barre u { position: absolute; top: -4px; width: 2px; height: 14px; background: #fff; }
+#moments { display: flex; gap: 8px; padding: 12px 20px 0; }
+#moments button { flex: 1; background: #101010; color: #aaa; border: 1px solid #222; border-radius: 6px; padding: 8px 12px; font: inherit; text-align: left; }
+#moments button.ici { color: #fff; border-color: #ddd; }
+#moments video { display: none; }
+footer { display: flex; gap: 28px; padding: 12px 20px 16px; color: #8c8c8c; flex-wrap: wrap; }
+footer button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
+kbd { display: inline-block; min-width: 24px; padding: 1px 6px; margin-right: 6px; border: 1px solid #555; border-radius: 4px; color: #fff; text-align: center; font: inherit; font-size: 13px; }
+#message { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 8px 16px; }
+#message:empty { display: none; }
+aside { display: none; }
+
+body.a main { grid-template-rows: auto 1fr auto auto auto; }
+
+body.b main { grid-template-columns: 1fr 320px; grid-template-rows: auto 1fr auto auto auto; }
+body.b main > * { grid-column: 1; min-width: 0; }
+body.b aside { display: block; grid-column: 2; grid-row: 1 / 6; overflow: hidden; border-left: 1px solid #1c1c1c; padding: 12px 0; }
+body.b aside p { padding: 8px 18px; color: #8c8c8c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.b aside p.ici { background: #141414; color: #fff; }
+body.b aside p small { display: block; }
+
+body.c main { grid-template-rows: auto 1fr auto auto auto; }
+body.c .barre { display: none; }
+body.c #moments { gap: 14px; padding-top: 14px; }
+body.c #moments button { padding: 6px; }
+body.c #moments video { display: block; height: 150px; object-fit: cover; margin-bottom: 6px; pointer-events: none; }
+</style>
+<main>
+  <header><b id="jeu"></b><span id="nom"></span><span id="reste"></span></header>
+  <div class="ecran"><video id="film" playsinline></video></div>
+  <div class="barre" id="barre"></div>
+  <div id="moments"></div>
+  <footer>
+    <button data-a="garder"><kbd>G</kbd>Garder ce moment</button>
+    <button data-a="jeter"><kbd>J</kbd>Jeter le clip</button>
+    <button data-a="plustard"><kbd>P</kbd>Plus tard</button>
+    <button data-a="annuler"><kbd>Z</kbd>Annuler</button>
+    <span><kbd>←</kbd><kbd>→</kbd>Autre moment</span>
+    <span><kbd>E</kbd>Clip entier</span>
+    <span><kbd>Espace</kbd>Pause</span>
+  </footer>
+  <aside id="file"></aside>
+</main>
+<div id="message"></div>
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const maquette = params.get("m") || "a";
+document.body.className = maquette;
+const film = $("film");
+let clips = [], total = 0, rang = 0, m = 0, entier = false, occupe = false, minuteur;
+
+const temps = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const file = () => [...clips.filter(c => !c.statut), ...clips.filter(c => c.statut === "plustard")];
+let attente = [];
+const courant = () => attente[rang];
+
+function dire(texte) {
+  $("message").textContent = texte;
+  clearTimeout(minuteur);
+  if (texte) minuteur = setTimeout(() => $("message").textContent = "", 3500);
+}
+
+async function charger() {
+  const r = await (await fetch("/clips")).json();
+  clips = r.clips;
+  total = r.total;
+}
+
+function jouer() {
+  film.play().catch(() => { film.muted = true; film.play().catch(() => {}); dire("Son coupé : touche S pour le remettre"); });
+}
+
+function moment(n) {
+  const c = courant();
+  m = (n + c.moments.length) % c.moments.length;
+  entier = false;
+  film.currentTime = c.moments[m].d;
+  jouer();
+  dessiner();
+}
+
+function dessiner() {
+  const c = courant();
+  $("barre").innerHTML = c ? c.moments.map((x, i) =>
+    `<i class="${i === m ? "ici" : ""}" style="left:${100 * x.d / c.duree}%;width:${100 * (x.f - x.d) / c.duree}%"></i>`).join("") + "<u id=tete></u>" : "";
+  const boite = $("moments");
+  if (maquette !== "c" || boite.dataset.clip !== String(c?.id)) {
+    boite.dataset.clip = c?.id;
+    boite.replaceChildren(...(c ? c.moments : []).map((x, i) => {
+      const b = document.createElement("button");
+      if (maquette === "c") {
+        const v = document.createElement("video");
+        v.muted = true;
+        v.preload = "metadata";
+        v.src = `/video/${c.id}#t=${((x.d + x.f) / 2).toFixed(1)}`;
+        b.append(v);
+      }
+      b.append(`${i + 1}. ${temps(x.d)} · ${x.r}`);
+      b.onclick = () => moment(i);
+      return b;
+    }));
+  }
+  [...boite.children].forEach((b, i) => b.classList.toggle("ici", i === m));
+  if (maquette === "b") {
+    $("file").replaceChildren(...attente.slice(Math.max(0, rang - 2), rang + 18).map(x => {
+      const p = document.createElement("p");
+      p.className = x === c ? "ici" : "";
+      const s = document.createElement("small");
+      s.textContent = `${temps(x.duree)}${x.statut ? " · plus tard" : ""}`;
+      p.append(`${x.jeu} · ${x.nom.replace(x.jeu, "").replace(/\.(DVR\.)?(mp4|mkv|mov)$/i, "").trim()}`, s);
+      return p;
+    }));
+  }
+}
+
+function montrer() {
+  const c = courant();
+  if (!c) {
+    film.removeAttribute("src");
+    film.load();
+    $("jeu").textContent = clips.length ? "Tout est trié" : "Aucun clip analysé";
+    $("nom").textContent = clips.length ? "" : "Lance d'abord : tri-clips analyser";
+    $("reste").textContent = "";
+    dessiner();
+    return;
+  }
+  $("jeu").textContent = c.jeu;
+  $("nom").textContent = `${c.nom} · ${temps(c.duree)}`;
+  $("reste").textContent = `${attente.length - rang} à trier · ${clips.length} analysés sur ${total}`;
+  m = 0;
+  entier = false;
+  film.src = `/video/${c.id}#t=${c.moments[0].d}`;
+  jouer();
+  dessiner();
+}
+
+async function choisir(action, rester) {
+  const c = courant();
+  if (occupe || (!c && action !== "annuler")) return;
+  occupe = true;
+  try {
+    const r = await fetch("/choix", {
+      method: "POST",
+      headers: { "X-Tri-Clips": "1" },
+      body: action === "annuler" ? "action=annuler" : `action=${action}&id=${c.id}&moment=${m}`,
+    });
+    if (!r.ok) return dire(await r.text());
+    if (rester) return dire("Moment gardé");
+    const id = c?.id;
+    await charger();
+    if (action === "annuler") {
+      attente = file();
+      rang = 0;
+      dire("Dernier choix annulé");
+    } else {
+      attente = attente.filter(x => x.id !== id);
+      if (action === "plustard") attente.push(clips.find(x => x.id === id));
+      if (rang >= attente.length) rang = 0;
+      dire({ garder: "Moment gardé", jeter: "Clip mis à la corbeille", plustard: "Remis à plus tard" }[action]);
+    }
+    montrer();
+  } catch {
+    dire("Le serveur s'est arrêté : relance tri-clips");
+  } finally {
+    occupe = false;
+  }
+}
+
+film.addEventListener("timeupdate", () => {
+  const c = courant();
+  if (!c) return;
+  const x = c.moments[m];
+  if (!entier && (film.currentTime >= x.f || film.currentTime < x.d - 1)) film.currentTime = x.d;
+  const tete = $("tete");
+  if (tete) tete.style.left = `${100 * film.currentTime / c.duree}%`;
+});
+film.addEventListener("ended", () => { if (courant()) { film.currentTime = entier ? 0 : courant().moments[m].d; jouer(); } });
+film.addEventListener("error", () => { if (courant()) dire("Cette vidéo ne se lit pas dans le navigateur"); });
+$("barre").addEventListener("click", e => {
+  if (!courant()) return;
+  entier = true;
+  film.currentTime = courant().duree * (e.clientX - $("barre").getBoundingClientRect().left) / $("barre").clientWidth;
+});
+document.querySelectorAll("footer button").forEach(b => b.onclick = () => choisir(b.dataset.a));
+
+addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === "z") return choisir("annuler");
+  if (!courant()) return;
+  if (k === "g") choisir("garder", e.shiftKey);
+  else if (k === "j") choisir("jeter");
+  else if (k === "p") choisir("plustard");
+  else if (k === "arrowright") moment(m + 1);
+  else if (k === "arrowleft") moment(m - 1);
+  else if (/^[123]$/.test(k) && +k <= courant().moments.length) moment(+k - 1);
+  else if (k === "e") { entier = !entier; if (entier) film.currentTime = 0; else moment(m); }
+  else if (k === "s") film.muted = !film.muted;
+  else if (k === " ") { e.preventDefault(); film.paused ? jouer() : film.pause(); }
+});
+
+setInterval(() => fetch("/clips").catch(() => dire("Le serveur s'est arrêté : relance tri-clips")), 60000);
+charger().then(() => { attente = file(); montrer(); });
+</script>
+</html>
