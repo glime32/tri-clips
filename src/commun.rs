@@ -15,6 +15,7 @@ const EXCLUS: &[&str] = &[
     "projet",
     "anglais",
     "replay_cache",
+    "depuis-ssd",
     CORBEILLE,
     GARDES,
 ];
