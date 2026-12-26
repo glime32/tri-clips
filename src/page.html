@@ -5,7 +5,7 @@
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: #000; color: #e8e8e8; font: 15px/1.4 Inter, "Noto Sans", sans-serif; overflow: hidden; }
-main { display: grid; height: 100vh; }
+main { display: grid; grid-template-rows: auto 1fr auto auto auto; height: 100vh; }
 video { width: 100%; height: 100%; object-fit: contain; background: #000; min-height: 0; }
 .ecran { position: relative; min-height: 0; min-width: 0; }
 header { display: flex; gap: 16px; align-items: baseline; padding: 12px 20px; white-space: nowrap; }
@@ -20,28 +20,11 @@ header span { color: #8c8c8c; }
 #moments { display: flex; gap: 8px; padding: 12px 20px 0; }
 #moments button { flex: 1; background: #101010; color: #aaa; border: 1px solid #222; border-radius: 6px; padding: 8px 12px; font: inherit; text-align: left; }
 #moments button.ici { color: #fff; border-color: #ddd; }
-#moments video { display: none; }
 footer { display: flex; gap: 28px; padding: 12px 20px 16px; color: #8c8c8c; flex-wrap: wrap; }
 footer button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; }
 kbd { display: inline-block; min-width: 24px; padding: 1px 6px; margin-right: 6px; border: 1px solid #555; border-radius: 4px; color: #fff; text-align: center; font: inherit; font-size: 13px; }
 #message { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 8px 16px; }
 #message:empty { display: none; }
-aside { display: none; }
-
-body.a main { grid-template-rows: auto 1fr auto auto auto; }
-
-body.b main { grid-template-columns: 1fr 320px; grid-template-rows: auto 1fr auto auto auto; }
-body.b main > * { grid-column: 1; min-width: 0; }
-body.b aside { display: block; grid-column: 2; grid-row: 1 / 6; overflow: hidden; border-left: 1px solid #1c1c1c; padding: 12px 0; }
-body.b aside p { padding: 8px 18px; color: #8c8c8c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-body.b aside p.ici { background: #141414; color: #fff; }
-body.b aside p small { display: block; }
-
-body.c main { grid-template-rows: auto 1fr auto auto auto; }
-body.c .barre { display: none; }
-body.c #moments { gap: 14px; padding-top: 14px; }
-body.c #moments button { padding: 6px; }
-body.c #moments video { display: block; height: 150px; object-fit: cover; margin-bottom: 6px; pointer-events: none; }
 </style>
 <main>
   <header><b id="jeu"></b><span id="nom"></span><span id="reste"></span></header>
@@ -57,14 +40,10 @@ body.c #moments video { display: block; height: 150px; object-fit: cover; margin
     <span><kbd>E</kbd>Clip entier</span>
     <span><kbd>Espace</kbd>Pause</span>
   </footer>
-  <aside id="file"></aside>
 </main>
 <div id="message"></div>
 <script>
 const $ = id => document.getElementById(id);
-const params = new URLSearchParams(location.search);
-const maquette = params.get("m") || "a";
-document.body.className = maquette;
 const film = $("film");
 let clips = [], total = 0, rang = 0, m = 0, entier = false, occupe = false, minuteur;
 
@@ -102,34 +81,13 @@ function dessiner() {
   const c = courant();
   $("barre").innerHTML = c ? c.moments.map((x, i) =>
     `<i class="${i === m ? "ici" : ""}" style="left:${100 * x.d / c.duree}%;width:${100 * (x.f - x.d) / c.duree}%"></i>`).join("") + "<u id=tete></u>" : "";
-  const boite = $("moments");
-  if (maquette !== "c" || boite.dataset.clip !== String(c?.id)) {
-    boite.dataset.clip = c?.id;
-    boite.replaceChildren(...(c ? c.moments : []).map((x, i) => {
-      const b = document.createElement("button");
-      if (maquette === "c") {
-        const v = document.createElement("video");
-        v.muted = true;
-        v.preload = "metadata";
-        v.src = `/video/${c.id}#t=${((x.d + x.f) / 2).toFixed(1)}`;
-        b.append(v);
-      }
-      b.append(`${i + 1}. ${temps(x.d)} · ${x.r}`);
-      b.onclick = () => moment(i);
-      return b;
-    }));
-  }
-  [...boite.children].forEach((b, i) => b.classList.toggle("ici", i === m));
-  if (maquette === "b") {
-    $("file").replaceChildren(...attente.slice(Math.max(0, rang - 2), rang + 18).map(x => {
-      const p = document.createElement("p");
-      p.className = x === c ? "ici" : "";
-      const s = document.createElement("small");
-      s.textContent = `${temps(x.duree)}${x.statut ? " · plus tard" : ""}`;
-      p.append(`${x.jeu} · ${x.nom.replace(x.jeu, "").replace(/\.(DVR\.)?(mp4|mkv|mov)$/i, "").trim()}`, s);
-      return p;
-    }));
-  }
+  $("moments").replaceChildren(...(c ? c.moments : []).map((x, i) => {
+    const b = document.createElement("button");
+    b.className = i === m ? "ici" : "";
+    b.textContent = `${i + 1}. ${temps(x.d)} · ${x.r}`;
+    b.onclick = () => moment(i);
+    return b;
+  }));
 }
 
 function montrer() {
