@@ -18,6 +18,8 @@ Clips are read from `~/Videos/clips`, or `TRI_CLIPS_RACINE`. The interface is in
 
 ## Install
 
+**Download:** [latest release](https://github.com/glime32/tri-clips/releases/latest), built for Linux x86-64.
+
 ```sh
 git clone https://github.com/glime32/tri-clips
 cd tri-clips

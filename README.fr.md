@@ -18,6 +18,8 @@ Les clips sont lus dans `~/Videos/clips`, ou `TRI_CLIPS_RACINE`.
 
 ## Installer
 
+**Télécharger :** [dernière version](https://github.com/glime32/tri-clips/releases/latest), déjà compilé pour Linux x86-64.
+
 ```sh
 git clone https://github.com/glime32/tri-clips
 cd tri-clips
