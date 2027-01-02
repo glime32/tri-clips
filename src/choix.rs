@@ -62,7 +62,7 @@ fn libre(chemin: PathBuf) -> PathBuf {
 }
 
 fn relatif(p: &Path) -> String {
-    p.strip_prefix(racine()).unwrap_or(p).to_string_lossy().into_owned()
+    en_barres(&p.strip_prefix(racine()).unwrap_or(p).to_string_lossy())
 }
 
 fn extraire(rel: &str, m: &Moment) -> std::io::Result<PathBuf> {

@@ -210,7 +210,7 @@ fn tesseract(pages: &[&Page], travail: &Path, options: &[&str]) -> std::io::Resu
                     let liste = travail.join(format!("liste{i}.txt"));
                     let texte: String = part.iter().map(|p| format!("{}\n", p.fichier.display())).collect();
                     fs::write(&liste, texte)?;
-                    let sortie = Command::new("tesseract")
+                    let sortie = Command::new(crate::commun::tesseract())
                         .arg(&liste)
                         .args(["stdout", "-l", "eng"])
                         .args(options)

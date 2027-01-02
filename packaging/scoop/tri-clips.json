@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "description": "Finds the good moments in game clips and lets you sort them",
+    "homepage": "https://github.com/glime32/tri-clips",
+    "license": "MIT",
+    "depends": ["ffmpeg", "tesseract"],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/glime32/tri-clips/releases/download/v0.2.0/tri-clips-0.2.0-windows-x86_64.zip",
+            "hash": "@SHA256@"
+        }
+    },
+    "bin": "tri-clips.exe",
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/glime32/tri-clips/releases/download/v$version/tri-clips-$version-windows-x86_64.zip"
+            }
+        }
+    }
+}

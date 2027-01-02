@@ -95,15 +95,31 @@ fn joignable() -> bool {
     std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], serveur::PORT).into(), Duration::from_millis(300)).is_ok()
 }
 
+// lance sans attendre, et le programme survit à la fermeture du terminal
+fn detacher(commande: &mut Command) -> std::io::Result<()> {
+    #[cfg(unix)]
+    std::os::unix::process::CommandExt::process_group(commande, 0);
+    // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(commande, 0x8 | 0x200);
+    commande.stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()?;
+    Ok(())
+}
+
+fn afficher(adresse: &str) -> std::io::Result<()> {
+    if cfg!(windows) {
+        detacher(Command::new("rundll32").args(["url.dll,FileProtocolHandler", adresse]))
+    } else if cfg!(target_os = "macos") {
+        detacher(Command::new("open").arg(adresse))
+    } else {
+        detacher(Command::new("helium-browser").arg(format!("--app={adresse}")))
+            .or_else(|_| detacher(Command::new("xdg-open").arg(adresse)))
+    }
+}
+
 fn ouvrir() -> std::io::Result<()> {
     if !joignable() {
-        Command::new("setsid")
-            .arg("-f")
-            .arg(env::current_exe()?)
-            .arg("servir")
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()?;
+        detacher(Command::new(env::current_exe()?).arg("servir"))?;
         for _ in 0..100 {
             if joignable() {
                 break;
@@ -111,13 +127,7 @@ fn ouvrir() -> std::io::Result<()> {
             std::thread::sleep(Duration::from_millis(100));
         }
     }
-    Command::new("setsid")
-        .args(["-f", "helium-browser"])
-        .arg(format!("--app=http://127.0.0.1:{}/", serveur::PORT))
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()?;
-    Ok(())
+    afficher(&format!("http://127.0.0.1:{}/", serveur::PORT))
 }
 
 fn main() {

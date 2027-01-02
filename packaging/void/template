@@ -1,0 +1,16 @@
+# Template file for 'tri-clips'
+pkgname=tri-clips
+version=0.2.0
+revision=1
+build_style=cargo
+depends="ffmpeg tesseract-ocr tesseract-ocr-eng"
+short_desc="Find and sort the good moments in game clips"
+maintainer="glime32 <205535516+glime32@users.noreply.github.com>"
+license="MIT"
+homepage="https://github.com/glime32/tri-clips"
+distfiles="https://github.com/glime32/tri-clips/archive/refs/tags/v${version}.tar.gz"
+checksum=@SHA256@
+
+post_install() {
+	vlicense LICENSE
+}

@@ -18,12 +18,20 @@ Clips are read from `~/Videos/clips`, or `TRI_CLIPS_RACINE`. The interface is in
 
 ## Install
 
-**Download:** [latest release](https://github.com/glime32/tri-clips/releases/latest), built for Linux x86-64.
+**Download:** [latest release](https://github.com/glime32/tri-clips/releases/latest), for Linux and Windows x86-64. You need ffmpeg (with ffprobe) and tesseract with English data.
+
+From source (Linux or macOS, Rust 1.88 or newer):
 
 ```sh
-git clone https://github.com/glime32/tri-clips
-cd tri-clips
-cargo build --release && install -Dm755 target/release/tri-clips ~/.local/bin/tri-clips
+cargo install --git https://github.com/glime32/tri-clips
 ```
 
-You need Linux, Rust, ffmpeg, and tesseract with English and French data.
+With Nix: `nix run github:glime32/tri-clips`.
+
+On Windows:
+
+```powershell
+winget install Gyan.FFmpeg UB-Mannheim.TesseractOCR
+```
+
+then unzip the download and run `tri-clips.exe` from a terminal. Clips are read from `Videos\clips` in your user folder.

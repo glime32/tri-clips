@@ -1,0 +1,34 @@
+name: tri-clips
+base: core24
+version: "0.2.0"
+summary: Find and sort the good moments in game clips
+description: |
+  Finds up to three good moments in each game clip from sound, picture movement
+  and on-screen text, then shows a local page to sort the clips one key at a time.
+  The interface is in French.
+license: MIT
+website: https://github.com/glime32/tri-clips
+source-code: https://github.com/glime32/tri-clips
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+
+apps:
+  tri-clips:
+    command: usr/bin/tri-clips
+    environment:
+      TRI_CLIPS_RACINE: $SNAP_REAL_HOME/Videos/clips
+      TESSDATA_PREFIX: $SNAP/usr/share/tesseract-ocr/5/tessdata
+    plugs: [home, removable-media, network, network-bind, desktop]
+
+parts:
+  tri-clips:
+    plugin: rust
+    rust-channel: stable
+    source: .
+    override-build: |
+      cargo build --release --locked
+      install -Dm755 target/release/tri-clips $CRAFT_PART_INSTALL/usr/bin/tri-clips
+    stage-packages: [ffmpeg, tesseract-ocr, tesseract-ocr-eng, xdg-utils]

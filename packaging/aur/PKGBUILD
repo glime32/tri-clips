@@ -1,0 +1,31 @@
+# Maintainer: glime32 <205535516+glime32@users.noreply.github.com>
+pkgname=tri-clips
+pkgver=0.2.0
+pkgrel=1
+pkgdesc="Finds the good moments in game clips, then lets you sort them one key at a time"
+arch=(x86_64 aarch64)
+url="https://github.com/glime32/tri-clips"
+license=(MIT)
+depends=(gcc-libs ffmpeg tesseract tesseract-data-eng)
+optdepends=('xdg-utils: open the sorting page in your browser')
+makedepends=(cargo git)
+options=(!lto)
+source=("git+$url.git#tag=v$pkgver")
+sha256sums=(SKIP)
+
+build() {
+  cd $pkgname
+  cargo build --release --locked
+}
+
+check() {
+  cd $pkgname
+  cargo test --release --locked
+}
+
+package() {
+  cd $pkgname
+  install -Dm755 target/release/$pkgname -t "$pkgdir/usr/bin"
+  install -Dm644 LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+  install -Dm644 README.md README.fr.md -t "$pkgdir/usr/share/doc/$pkgname"
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>tri-clips</id>
+    <version>0.2.0</version>
+    <title>tri-clips</title>
+    <authors>glime32</authors>
+    <owners>glime32</owners>
+    <projectUrl>https://github.com/glime32/tri-clips</projectUrl>
+    <packageSourceUrl>https://github.com/glime32/tri-clips/tree/main/packaging/chocolatey</packageSourceUrl>
+    <licenseUrl>https://github.com/glime32/tri-clips/blob/main/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <tags>video game clips cli</tags>
+    <summary>Finds the good moments in game clips and lets you sort them</summary>
+    <description>Finds up to three good moments in each game clip from sound, picture movement and on-screen text, then shows a local page to sort the clips one key at a time. The interface is in French.</description>
+    <dependencies>
+      <dependency id="ffmpeg" />
+      <dependency id="tesseract" />
+    </dependencies>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

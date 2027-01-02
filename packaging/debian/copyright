@@ -1,0 +1,7 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Source: https://github.com/glime32/tri-clips
+
+Files: *
+Copyright: 2026 glime32
+License: Expat
+ See the LICENSE file in the source tree.

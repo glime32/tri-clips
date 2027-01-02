@@ -20,14 +20,34 @@ const EXCLUS: &[&str] = &[
     GARDES,
 ];
 
+fn maison() -> PathBuf {
+    PathBuf::from(env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).unwrap_or_default())
+}
+
 pub fn racine() -> PathBuf {
-    env::var_os("TRI_CLIPS_RACINE").map(PathBuf::from).unwrap_or_else(|| PathBuf::from(env::var_os("HOME").unwrap()).join("Videos/clips"))
+    env::var_os("TRI_CLIPS_RACINE").map(PathBuf::from).unwrap_or_else(|| maison().join("Videos").join("clips"))
 }
 
 pub fn donnees() -> PathBuf {
-    env::var_os("TRI_CLIPS_DONNEES")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(env::var_os("HOME").unwrap()).join(".local/share/tri-clips"))
+    env::var_os("TRI_CLIPS_DONNEES").map(PathBuf::from).unwrap_or_else(|| {
+        match env::var_os("LOCALAPPDATA").filter(|_| cfg!(windows)) {
+            Some(d) => PathBuf::from(d).join("tri-clips"),
+            None => maison().join(".local/share/tri-clips"),
+        }
+    })
+}
+
+// les noms de clips gardent des « / », sous Windows aussi
+pub fn en_barres(chemin: &str) -> String {
+    if cfg!(windows) { chemin.replace('\\', "/") } else { chemin.to_string() }
+}
+
+// l'installeur Windows de tesseract ne l'ajoute pas au PATH
+pub fn tesseract() -> PathBuf {
+    env::var_os("ProgramFiles")
+        .map(|d| PathBuf::from(d).join("Tesseract-OCR").join("tesseract.exe"))
+        .filter(|p| cfg!(windows) && p.is_file())
+        .unwrap_or_else(|| "tesseract".into())
 }
 
 pub fn maintenant() -> u64 {
@@ -61,7 +81,7 @@ fn parcourir(base: &Path, dossier: &Path, clips: &mut Vec<String>) {
                 && let Some(rel) = rel.to_str()
                 && !rel.contains(['\t', '\n'])
             {
-                clips.push(rel.to_string());
+                clips.push(en_barres(rel));
             }
         }
     }

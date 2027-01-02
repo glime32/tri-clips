@@ -1,0 +1,17 @@
+#!/usr/bin/make -f
+export CARGO_HOME = $(CURDIR)/debian/cargo-home
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	cargo build --release --locked --offline
+
+override_dh_auto_test:
+	cargo test --release --locked --offline
+
+override_dh_auto_install:
+	install -Dm755 target/release/tri-clips debian/tri-clips/usr/bin/tri-clips
+
+override_dh_auto_clean:
+	rm -rf target debian/cargo-home

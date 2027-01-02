@@ -1,0 +1,20 @@
+pkgbase = tri-clips
+	pkgdesc = Finds the good moments in game clips, then lets you sort them one key at a time
+	pkgver = 0.2.0
+	pkgrel = 1
+	url = https://github.com/glime32/tri-clips
+	arch = x86_64
+	arch = aarch64
+	license = MIT
+	makedepends = cargo
+	makedepends = git
+	depends = gcc-libs
+	depends = ffmpeg
+	depends = tesseract
+	depends = tesseract-data-eng
+	optdepends = xdg-utils: open the sorting page in your browser
+	options = !lto
+	source = git+https://github.com/glime32/tri-clips.git#tag=v0.2.0
+	sha256sums = SKIP
+
+pkgname = tri-clips

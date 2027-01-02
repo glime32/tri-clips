@@ -1,0 +1,15 @@
+Source: tri-clips
+Section: video
+Priority: optional
+Maintainer: glime32 <205535516+glime32@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13), cargo (>= 1.88) | cargo-1.88, rustc (>= 1.88) | rustc-1.88
+Standards-Version: 4.7.0
+Homepage: https://github.com/glime32/tri-clips
+
+Package: tri-clips
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}, ffmpeg, tesseract-ocr, tesseract-ocr-eng
+Recommends: xdg-utils
+Description: find and sort the good moments in game clips
+ Finds up to three good moments in each game clip from sound, picture movement
+ and on-screen text, then shows a local page to sort the clips one key at a time.

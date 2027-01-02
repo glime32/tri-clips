@@ -1,0 +1,12 @@
+PackageIdentifier: glime32.tri-clips
+PackageVersion: 0.2.0
+PackageLocale: en-US
+Publisher: glime32
+PublisherUrl: https://github.com/glime32
+PackageName: tri-clips
+PackageUrl: https://github.com/glime32/tri-clips
+License: MIT
+LicenseUrl: https://github.com/glime32/tri-clips/blob/main/LICENSE
+ShortDescription: Finds the good moments in game clips and lets you sort them
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0
